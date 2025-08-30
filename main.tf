@@ -42,7 +42,7 @@ resource "google_container_node_pool" "this" {
   # Location (region)
   location   = google_container_cluster.this.location
   # Number of nodes in the pool
-  node_count = var.GKE_NUM_NODES
+  node_count = 2
 
   # Node configuration
   node_config {
