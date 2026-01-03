@@ -17,8 +17,8 @@ resource "google_container_cluster" "this" {
   initial_node_count       = 1
   # Remove default node pool to use custom node pools instead
   remove_default_node_pool = true
-
-  deletion_protection = var.DELETION_PROTECTION
+  # Set deletion_protection via variable (instead of hardcode)
+  deletion_protection      = var.DELETION_PROTECTION
 
   # Workload Identity configuration for GKE
   workload_identity_config {
