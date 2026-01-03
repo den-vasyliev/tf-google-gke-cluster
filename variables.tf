@@ -34,7 +34,7 @@ variable "GKE_POOL_NAME" {
 }
 
 variable "DELETION_PROTECTION" {
-  type = bool
-  default = false
+  type        = bool
+  default     = false
   description = "Enable deletion protection for the cluster"
 }
