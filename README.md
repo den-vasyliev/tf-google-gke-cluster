@@ -64,6 +64,64 @@ output "kubeconfig" {
 ## Outputs
 kubeconfig - Generated Kubernetes configuration file
 
+## Cost Estimation
+
+### Overview
+
+This module uses [Infracost](https://www.infracost.io/) to estimate infrastructure costs. Infracost is a cost estimation tool for cloud infrastructure that helps developers and DevOps teams better understand and manage costs associated with cloud infrastructure.
+
+### Installation
+
+Install Infracost using the following command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/infracost/infracost/master/scripts/install.sh | sh
+```
+
+After installation, authenticate with Infracost:
+
+```bash
+infracost auth login
+```
+
+### Usage
+
+To estimate costs for this Terraform configuration, run:
+
+```bash
+infracost breakdown --path=.
+```
+
+### Cost Examples
+
+The following table shows estimated monthly costs for different configurations:
+
+| Configuration | Machine Type | Nodes | Storage (GB) | Monthly Cost |
+|:-------------:|:------------:|:-----:|:------------:|:------------:|
+| Basic         | g1-small     | 2     | 200          | ~$107        |
+| Standard      | g1-small     | 3     | 300          | ~$124        |
+| Medium        | g1-small     | 5     | 500          | ~$159        |
+| High          | c3-standard-4| 2    | 200          | ~$386        |
+| Maximum       | c3-standard-4| 4    | 400          | ~$699        |
+
+**Note:** These are baseline cost estimates. Actual costs may vary based on usage patterns, discounts, and other factors.
+
+### Cost Breakdown
+
+The cost estimation includes the following components:
+
+1. **Instance Usage**: Cost for running compute instances (nodes) based on machine type and number of nodes
+   - Example: `g1-small` instances at ~$0.018/hour per instance
+   - Example: `c3-standard-4` instances at ~$0.209/hour per instance
+
+2. **Storage**: Cost for persistent disk storage (pd-standard)
+   - Standard provisioned storage: ~$0.04/GB per month
+
+3. **Cluster Management Fee**: Fixed fee for GKE cluster management
+   - Cluster management fee: $0.10/hour (~$73/month)
+
+To get more accurate usage-based cost estimates, configure Infracost Cloud settings as described in the [Infracost documentation](https://www.infracost.io/docs/).
+
 ## Requirements
 This module requires Terraform 0.12 or later, and the following provider:
 
