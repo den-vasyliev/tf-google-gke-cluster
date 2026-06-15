@@ -1,0 +1,62 @@
+name: Infracost
+
+on:
+  pull_request:
+    types: [opened, synchronize, closed]
+    paths:
+      - '**.tf'
+      - '**.tfvars'
+      - '.github/workflows/infracost.yml'
+
+jobs:
+  infracost:
+    name: Infracost
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      # Root of the Terraform code to evaluate.
+      TF_ROOT: .
+      # GKE clusters require a project id. Infracost only parses the HCL (it does
+      # not call GCP), so a placeholder value is enough for cost estimation.
+      TF_VAR_GOOGLE_PROJECT: infracost-ci
+    steps:
+      - name: Setup Infracost
+        uses: infracost/actions/setup@v3
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+
+      # Checkout the base branch of the pull request (e.g. main).
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: '${{ github.event.pull_request.base.ref }}'
+
+      # Generate a cost estimate of the base branch and save it as a JSON file.
+      - name: Generate Infracost cost estimate baseline
+        run: |
+          infracost breakdown --path="${TF_ROOT}" \
+                              --format=json \
+                              --out-file=/tmp/infracost-base.json
+
+      # Checkout the current PR branch so we can diff against the baseline.
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+
+      # Generate an Infracost diff and save it to a JSON file.
+      - name: Generate Infracost diff
+        run: |
+          infracost diff --path="${TF_ROOT}" \
+                          --format=json \
+                          --compare-to=/tmp/infracost-base.json \
+                          --out-file=/tmp/infracost.json
+
+      # Post (or update) a single cost comment on the pull request.
+      - name: Post Infracost comment
+        run: |
+          infracost comment github --path=/tmp/infracost.json \
+                                   --repo="$GITHUB_REPOSITORY" \
+                                   --github-token="${{ github.token }}" \
+                                   --pull-request="${{ github.event.pull_request.number }}" \
+                                   --behavior=update

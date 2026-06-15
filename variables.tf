@@ -9,15 +9,17 @@ variable "GOOGLE_REGION" {
   description = "GCP region to use"
 }
 
+# e2-medium is a current-generation machine type; the legacy g1-small
+# shared-core type is deprecated by GCP and not recommended for GKE.
 variable "GKE_MACHINE_TYPE" {
   type        = string
-  default     = "g1-small"
+  default     = "e2-medium"
   description = "Machine type"
 }
 
 variable "GKE_NUM_NODES" {
   type        = number
-  default     = 2
+  default     = 3
   description = "GKE nodes number"
 }
 
