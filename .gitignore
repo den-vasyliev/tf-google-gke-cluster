@@ -1,0 +1,14 @@
+# Tf local
+.terraform/
+
+# Tf state
+*.tfstate
+*.tfstate.*
+
+# Tf crash logs
+crash.log
+crash.*.log
+
+# Local vars
+*.tfvars
+*.tfvars.json
